@@ -1,0 +1,82 @@
+services:
+
+  mongo:
+    image: mongo:7.0
+    container_name: cicd-mongo
+    restart: unless-stopped
+    
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: localpass
+    
+    ports:
+      - "27017:27017"
+    
+    volumes:
+      - mongo_data:/data/db
+    
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    
+    networks:
+      - app-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: cicd-backend
+    restart: unless-stopped
+    
+    environment:
+      MONGO_URL: mongodb://admin:localpass@mongo:27017
+      DB_NAME: mlops_db
+      APP_TITLE: "CI/CD Pipeline Demo API"
+      APP_VERSION: "0.1.0-dev"
+      APP_DESCRIPTION: "API для демонстрации CI/CD"
+      ENVIRONMENT: development
+      ALLOWED_ORIGINS: "*"
+    
+    ports:
+      - "8000:8000"
+    
+    depends_on:
+      mongo:
+        condition: service_healthy
+    
+    networks:
+      - app-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: cicd-frontend
+    restart: unless-stopped
+    
+    environment:
+      BACKEND_HOST: backend
+    
+    ports:
+      - "8080:80"   # <-- изменено с 80 на 8080
+    
+    depends_on:
+      backend:
+        condition: service_started
+    
+    networks:
+      - app-network
+
+volumes:
+  mongo_data:
+    driver: local
+    name: cicd-mongo-data
+
+networks:
+  app-network:
+    driver: bridge
+    name: cicd-network
