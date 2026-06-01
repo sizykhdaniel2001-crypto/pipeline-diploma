@@ -1,0 +1,41 @@
+# Environment variables
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Docker
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# DVC
+.dvc/tmp/
+*.dvc
+!*.dvc
+
+# ML models and data (tracked by DVC, not Git)
+ml/models/*.pkl
+ml/models/*.joblib
+ml/data/*.csv
+ml/data/*.parquet
