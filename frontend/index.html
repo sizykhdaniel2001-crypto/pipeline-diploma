@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CI/CD Pipeline Demo | Дипломный проект</title>
+    
+    <!-- Favicon (простая эмодзи) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚀</text></svg>">
+    
+    <style>
+        /* ============================================ */
+        /* CSS Variables                                */
+        /* ============================================ */
+        :root {
+            --bg-primary: #0f0f1a;
+            --bg-secondary: #1a1a2e;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --text-primary: #e0e0e0;
+            --text-secondary: #8888aa;
+            --accent-green: #44b78b;
+            --accent-red: #ff6b6b;
+            --accent-blue: #6c8cff;
+            --accent-yellow: #ffd93d;
+            --border: rgba(255, 255, 255, 0.08);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --radius: 16px;
+        }
+
+        /* ============================================ */
+        /* Reset & Base                                 */
+        /* ============================================ */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: var(--bg-primary);
+            background-image: 
+                radial-gradient(ellipse at 20% 50%, rgba(68, 183, 139, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(108, 140, 255, 0.06) 0%, transparent 50%);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* ============================================ */
+        /* Main Container                               */
+        /* ============================================ */
+        .container {
+            background: var(--bg-secondary);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: var(--shadow);
+            max-width: 580px;
+            width: 95%;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        /* ============================================ */
+        /* Header                                       */
+        /* ============================================ */
+        .logo {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+        }
+
+        /* ============================================ */
+        /* Badges                                       */
+        /* ============================================ */
+        .badges {
+            display: flex;
+            justify-content: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+        }
+
+        .badge.active {
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+        }
+
+        /* ============================================ */
+        /* Status Card                                  */
+        /* ============================================ */
+        .status-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.8rem;
+            margin: 1.5rem 0;
+            transition: border-color 0.3s ease;
+        }
+
+        .status-card.healthy {
+            border-color: var(--accent-green);
+        }
+
+        .status-card.degraded {
+            border-color: var(--accent-yellow);
+        }
+
+        .status-card.error {
+            border-color: var(--accent-red);
+        }
+
+        .status-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            margin-bottom: 0.8rem;
+        }
+
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .status-row:last-child {
+            border-bottom: none;
+        }
+
+        .status-row .label {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .status-row .value {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 0.4rem;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.green { background: var(--accent-green); }
+        .status-dot.red { background: var(--accent-red); }
+        .status-dot.yellow { background: var(--accent-yellow); }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* ============================================ */
+        /* Buttons                                      */
+        /* ============================================ */
+        .btn {
+            background: var(--accent-green);
+            border: none;
+            color: #111;
+            padding: 0.9rem 2.2rem;
+            border-radius: 30px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0.3rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(68, 183, 139, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn.secondary {
+            background: transparent;
+            border: 2px solid var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        .btn.secondary:hover {
+            background: rgba(108, 140, 255, 0.1);
+            box-shadow: 0 6px 20px rgba(108, 140, 255, 0.2);
+        }
+
+        /* ============================================ */
+        /* Loader                                       */
+        /* ============================================ */
+        .loader {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-top: 2px solid var(--accent-green);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* ============================================ */
+        /* Footer                                       */
+        /* ============================================ */
+        .footer {
+            margin-top: 2rem;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .footer .tech-stack {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+
+        .footer .tech-stack span {
+            opacity: 0.7;
+            transition: opacity 0.3s;
+        }
+
+        .footer .tech-stack span:hover {
+            opacity: 1;
+        }
+
+        /* ============================================ */
+        /* Responsive                                   */
+        /* ============================================ */
+        @media (max-width: 480px) {
+            .container {
+                padding: 1.5rem;
+            }
+            h1 {
+                font-size: 1.4rem;
+            }
+            .status-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Логотип и заголовок -->
+        <div class="logo">🚀</div>
+        <h1>CI/CD Pipeline Demo</h1>
+        <p class="subtitle">Дипломный проект • Непрерывная интеграция и доставка</p>
+
+        <!-- Бейджи -->
+        <div class="badges">
+            <span class="badge" id="badge-version">🔖 v—</span>
+            <span class="badge" id="badge-env">🌍 —</span>
+            <span class="badge" id="badge-db">🗄️ БД: —</span>
+        </div>
+
+        <!-- Карточка статуса -->
+        <div class="status-card" id="status-card">
+            <p class="status-label">📊 Состояние системы</p>
+            
+            <div class="status-row">
+                <span class="label">API Сервис</span>
+                <span class="value" id="api-status">⏳ Проверка...</span>
+            </div>
+            
+            <div class="status-row">
+                <span class="label">База данных</span>
+                <span class="value" id="db-status">⏳ Проверка...</span>
+            </div>
+            
+            <div class="status-row">
+                <span class="label">Окружение</span>
+                <span class="value" id="env-status">—</span>
+            </div>
+            
+            <div class="status-row">
+                <span class="label">Время ответа</span>
+                <span class="value" id="latency-status">—</span>
+            </div>
+        </div>
+
+        <!-- Кнопки действий -->
+        <button class="btn" onclick="checkHealth()" id="btn-check">
+            🔄 Проверить статус
+        </button>
+        <button class="btn secondary" onclick="checkVersion()">
+            📋 Версия API
+        </button>
+
+        <!-- Подвал с технологиями -->
+        <div class="footer">
+            <p>Технологический стек:</p>
+            <div class="tech-stack">
+                <span>🐳 Docker</span>
+                <span>⚡ FastAPI</span>
+                <span>🍃 MongoDB</span>
+                <span>🌐 Nginx</span>
+                <span>⚙️ GitHub Actions</span>
+                <span>☁️ Render.com</span>
+            </div>
+            <p style="margin-top: 0.8rem;">© 2026 Дипломный проект • CI/CD + MLOps</p>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- JavaScript                                   -->
+    <!-- ============================================ -->
+    <script>
+        // Конфигурация
+        const API_BASE = '/api';  // Nginx проксирует /api на backend
+
+        /**
+         * Проверка здоровья API
+         */
+        async function checkHealth() {
+            const statusCard = document.getElementById('status-card');
+            const apiStatus = document.getElementById('api-status');
+            const dbStatus = document.getElementById('db-status');
+            const envStatus = document.getElementById('env-status');
+            const latencyStatus = document.getElementById('latency-status');
+            const btnCheck = document.getElementById('btn-check');
+
+            // Состояние загрузки
+            apiStatus.innerHTML = '<span class="loader"></span> Запрос...';
+            dbStatus.innerHTML = '<span class="loader"></span> Запрос...';
+            statusCard.className = 'status-card';
+            btnCheck.disabled = true;
+
+            const startTime = performance.now();
+
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const latency = Math.round(performance.now() - startTime);
+                const data = await response.json();
+
+                // API статус
+                if (response.ok) {
+                    apiStatus.innerHTML = '<span class="status-dot green"></span> Работает';
+                    statusCard.classList.add('healthy');
+                } else {
+                    apiStatus.innerHTML = '<span class="status-dot yellow"></span> Деградирован';
+                    statusCard.classList.add('degraded');
+                }
+
+                // БД статус
+                if (data.database === 'connected') {
+                    dbStatus.innerHTML = '<span class="status-dot green"></span> Подключена';
+                } else {
+                    dbStatus.innerHTML = '<span class="status-dot red"></span> Отключена';
+                }
+
+                // Окружение
+                envStatus.textContent = data.environment || '—';
+
+                // Латентность
+                latencyStatus.textContent = `${latency}ms`;
+                if (latency < 100) {
+                    latencyStatus.style.color = 'var(--accent-green)';
+                } else if (latency < 500) {
+                    latencyStatus.style.color = 'var(--accent-yellow)';
+                } else {
+                    latencyStatus.style.color = 'var(--accent-red)';
+                }
+
+                // Обновляем бейджи
+                document.getElementById('badge-version').textContent = `🔖 v${data.version}`;
+                document.getElementById('badge-version').classList.add('active');
+                document.getElementById('badge-env').textContent = `🌍 ${data.environment}`;
+                document.getElementById('badge-env').classList.add('active');
+                document.getElementById('badge-db').textContent = `🗄️ ${data.database}`;
+                document.getElementById('badge-db').classList.add('active');
+
+                console.log('✅ Health check:', data);
+
+            } catch (error) {
+                // Ошибка подключения
+                apiStatus.innerHTML = '<span class="status-dot red"></span> Недоступен';
+                dbStatus.innerHTML = '<span class="status-dot red"></span> Неизвестно';
+                statusCard.classList.add('error');
+                latencyStatus.textContent = 'N/A';
+                
+                console.error('❌ Health check failed:', error);
+            } finally {
+                btnCheck.disabled = false;
+            }
+        }
+
+        /**
+         * Получение версии API (без обновления всего статуса)
+         */
+        async function checkVersion() {
+            try {
+                const response = await fetch(`${API_BASE}/version`);
+                const data = await response.json();
+                
+                alert(
+                    `📋 Информация о версии:\n\n` +
+                    `Приложение: ${data.app}\n` +
+                    `Версия: ${data.version}\n` +
+                    `Окружение: ${data.environment}\n` +
+                    `Python: ${data.python_version}`
+                );
+
+                // Обновляем бейдж версии
+                document.getElementById('badge-version').textContent = `🔖 v${data.version}`;
+                document.getElementById('badge-version').classList.add('active');
+
+                console.log('📋 Version info:', data);
+            } catch (error) {
+                alert('❌ Не удалось получить версию API');
+                console.error('❌ Version check failed:', error);
+            }
+        }
+
+        // Автоматическая проверка при загрузке страницы
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('🚀 Страница загружена, запускаем health check...');
+            checkHealth();
+        });
+
+        // Автоматическая проверка каждые 30 секунд
+        setInterval(checkHealth, 30000);
+    </script>
+</body>
+</html>
