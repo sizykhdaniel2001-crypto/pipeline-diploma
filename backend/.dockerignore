@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+*.egg
+
+# Виртуальное окружение
+venv/
+env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Git
+.git/
+.gitignore
+
+# Окружение
+.env
+.env.local
+
+# Логи
+*.log
+
+# Тесты
+tests/
+test_*
+*_test.py
+
+# Документация
+docs/
+*.md

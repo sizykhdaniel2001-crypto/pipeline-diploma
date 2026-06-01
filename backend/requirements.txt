@@ -1,0 +1,12 @@
+# Основной фреймворк
+fastapi==0.115.6
+
+# ASGI-сервер
+uvicorn[standard]==0.34.0
+
+# Асинхронный драйвер MongoDB
+motor==3.6.0
+
+# Валидация данных и сериализация
+pydantic==2.10.3
+pydantic-settings==2.7.0
