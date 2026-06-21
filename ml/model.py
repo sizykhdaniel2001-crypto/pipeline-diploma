@@ -1,29 +1,22 @@
-"""
-ML-модель для демонстрации MLOps-пайплайна.
-Классификация ирисов (Iris dataset).
-"""
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
+import numpy as np
+
+
+class BrokenModel:
+    def predict(self, X):
+        return np.zeros(len(X), dtype=int)
+
+    def predict_proba(self, X):
+        proba = np.zeros((len(X), 3))
+        proba[:, 0] = 1.0
+        return proba
+
+    def score(self, X, y):
+        return 0.33
 
 
 def create_model():
-    """Создаёт пайплайн с масштабированием и классификатором."""
-    return Pipeline([
-        ("scaler", StandardScaler()),
-        ("classifier", RandomForestClassifier(
-            n_estimators=100,
-            max_depth=5,
-            random_state=42
-        ))
-    ])
+    return BrokenModel()
 
 
 def get_model_info():
-    """Метаданные модели."""
-    return {
-        "framework": "scikit-learn",
-        "model_type": "RandomForestClassifier",
-        "input_features": 4,
-        "output_classes": 3,
-    }
+    return {"framework": "scikit-learn", "version": "broken-demo"}
